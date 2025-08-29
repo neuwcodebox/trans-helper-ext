@@ -1,27 +1,9 @@
 /**
- * A list of CSS properties to copy from the original `<code>` element
- * to the new `<span>` element.
+ * Finds all `<code>` tags not inside `<pre>`, replaces them with a text node 
+ * (content wrapped in quotes), and then merges the new text node with any
+ * adjacent text nodes.
  */
-const STYLE_PROPERTIES_TO_COPY = [
-  'color',
-  'backgroundColor',
-  'fontFamily',
-  'fontSize',
-  'fontWeight',
-  'fontStyle',
-  'padding', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
-  'border', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft',
-  'borderRadius',
-  'display',
-  'whiteSpace',
-  'wordBreak',
-  'lineHeight'
-];
-
-/**
- * Main function to perform the replacement.
- */
-function transformCodeElements() {
+function transformCodeElementsAndMerge() {
   const codeElements = document.querySelectorAll('code');
 
   for (const codeElement of codeElements) {
@@ -30,35 +12,20 @@ function transformCodeElements() {
       continue;
     }
 
-    const computedStyle = window.getComputedStyle(codeElement);
-    const newSpan = document.createElement('span');
-
-    // Copy content
-    newSpan.textContent = codeElement.textContent;
-
-    // Apply styles
-    for (const prop of STYLE_PROPERTIES_TO_COPY) {
-        if (computedStyle[prop]) {
-            newSpan.style[prop] = computedStyle[prop];
-        }
-    }
-
-    
-
     const parent = codeElement.parentNode;
     if (!parent) continue;
 
-    // Create the surrounding quotes as text nodes
-    const quoteBefore = document.createTextNode('"');
-    const quoteAfter = document.createTextNode('"');
+    const textContent = codeElement.textContent;
+    const newTextNode = document.createTextNode(`"${textContent}"`);
 
-    // Replace the <code> element with "<span>...</span>"
-    parent.insertBefore(quoteBefore, codeElement);
-    parent.insertBefore(newSpan, codeElement);
-    parent.insertBefore(quoteAfter, codeElement);
-    parent.removeChild(codeElement);
+    // Replace the <code> element with the new text node
+    parent.replaceChild(newTextNode, codeElement);
+
+    // Normalize the parent element. This merges adjacent text nodes.
+    // For example, "text1" + "\"code\"" + "text2" becomes "text1\"code\"text2"
+    parent.normalize();
   }
 }
 
-// Run the transformation
-transformCodeElements();
+// Run the transformation.
+transformCodeElementsAndMerge();
