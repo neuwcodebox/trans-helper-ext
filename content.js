@@ -43,10 +43,7 @@ function transformCodeElements() {
         }
     }
 
-    // Add position:relative and negative margins to compensate for the quotes.
-    newSpan.style.position = 'relative';
-    newSpan.style.marginLeft = '-1ch';
-    newSpan.style.marginRight = '-1ch';
+    
 
     const parent = codeElement.parentNode;
     if (!parent) continue;
