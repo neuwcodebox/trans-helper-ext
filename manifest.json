@@ -5,7 +5,8 @@
   "description": "Integrates <code> tag content into surrounding text for more natural browser translation.",
   "permissions": [
     "activeTab",
-    "scripting"
+    "scripting",
+    "contextMenus"
   ],
   "background": {
     "service_worker": "background.js"
