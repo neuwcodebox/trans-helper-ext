@@ -1,27 +1,67 @@
-// Find all <code> elements on the page
-const codeElements = document.querySelectorAll('code');
+/**
+ * A list of CSS properties to copy from the original `<code>` element
+ * to the new `<span>` element.
+ */
+const STYLE_PROPERTIES_TO_COPY = [
+  'color',
+  'backgroundColor',
+  'fontFamily',
+  'fontSize',
+  'fontWeight',
+  'fontStyle',
+  'padding', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+  'border', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft',
+  'borderRadius',
+  'display',
+  'whiteSpace',
+  'wordBreak',
+  'lineHeight'
+];
 
-let replacedCount = 0;
+/**
+ * Main function to perform the replacement.
+ */
+function transformCodeElements() {
+  const codeElements = document.querySelectorAll('code');
 
-codeElements.forEach(el => {
-  // Check if the <code> element is inside a <pre> element.
-  // If it is, we skip it.
-  if (el.closest('pre')) {
-    return;
+  for (const codeElement of codeElements) {
+    // Skip `<code>` elements inside `<pre>`
+    if (codeElement.closest('pre')) {
+      continue;
+    }
+
+    const computedStyle = window.getComputedStyle(codeElement);
+    const newSpan = document.createElement('span');
+
+    // Copy content
+    newSpan.textContent = codeElement.textContent;
+
+    // Apply styles
+    for (const prop of STYLE_PROPERTIES_TO_COPY) {
+        if (computedStyle[prop]) {
+            newSpan.style[prop] = computedStyle[prop];
+        }
+    }
+
+    // Add position:relative and negative margins to compensate for the quotes.
+    newSpan.style.position = 'relative';
+    newSpan.style.marginLeft = '-1ch';
+    newSpan.style.marginRight = '-1ch';
+
+    const parent = codeElement.parentNode;
+    if (!parent) continue;
+
+    // Create the surrounding quotes as text nodes
+    const quoteBefore = document.createTextNode('"');
+    const quoteAfter = document.createTextNode('"');
+
+    // Replace the <code> element with "<span>...</span>"
+    parent.insertBefore(quoteBefore, codeElement);
+    parent.insertBefore(newSpan, codeElement);
+    parent.insertBefore(quoteAfter, codeElement);
+    parent.removeChild(codeElement);
   }
+}
 
-  // Get the text content of the <code> element
-  const textContent = el.textContent;
-
-  // Create a new text node with the content wrapped in backticks
-  // Create a new text node with the content wrapped in backticks
-  const newTextNode = document.createTextNode('"' + textContent + '"');
-
-  // Replace the <code> element with the new text node
-  if (el.parentNode) {
-    el.parentNode.replaceChild(newTextNode, el);
-    replacedCount++;
-  }
-});
-
-console.log(`[Trans Helper] Replaced ${replacedCount} <code> elements.`);
+// Run the transformation
+transformCodeElements();
