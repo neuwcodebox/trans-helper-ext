@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Code Snippet Transformer",
+  "name": "Translation Helper Extension",
   "version": "1.0",
-  "description": "Replaces <code> tags with backticks (`) on the current page, excluding those within <pre> tags.",
+  "description": "Integrates <code> tag content into surrounding text for more natural browser translation.",
   "permissions": [
     "activeTab",
     "scripting"
