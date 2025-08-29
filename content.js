@@ -15,7 +15,7 @@ codeElements.forEach(el => {
 
   // Create a new text node with the content wrapped in backticks
   // Create a new text node with the content wrapped in backticks
-  const newTextNode = document.createTextNode('`' + textContent + '`');
+  const newTextNode = document.createTextNode('"' + textContent + '"');
 
   // Replace the <code> element with the new text node
   if (el.parentNode) {
